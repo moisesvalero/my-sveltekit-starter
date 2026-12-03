@@ -1,96 +1,68 @@
-import { validateEvent, WebhookVerificationError } from '@polar-sh/sdk/webhooks';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
-import { db } from '$lib/server/db/client';
-import { addCredits } from '$lib/server/payments/credits';
-
-function isPrismaUniqueError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    (error as { code?: unknown }).code === 'P2002'
-  );
-}
+import { getPaymentConfig } from '$lib/server/payments/config';
+import { grantPurchaseCredits } from '$lib/server/payments/credits';
+import {
+  verifyPolarWebhookEvent,
+  WebhookVerificationError
+} from '$lib/server/payments/webhook-verify';
+import { recordAuditLog } from '$lib/server/security/audit';
 
 export const POST: RequestHandler = async ({ request }) => {
-  const secret = process.env.POLAR_WEBHOOK_SECRET;
+  const secret = getPaymentConfig().polar.webhookSecret;
   if (!secret) {
     return json({ error: 'Webhook secret not configured' }, { status: 500 });
   }
 
   const rawBody = await request.text();
-  const headers: Record<string, string> = {};
-  request.headers.forEach((value, key) => {
-    headers[key] = value;
-  });
 
-  if (!headers['webhook-signature'] && !headers['polar-webhook-signature']) {
-    return json({ error: 'Missing signature header' }, { status: 400 });
-  }
-
-  let event: ReturnType<typeof validateEvent>;
+  let event: ReturnType<typeof verifyPolarWebhookEvent>;
   try {
-    event = validateEvent(rawBody, headers, secret);
-  } catch (error) {
-    if (error instanceof WebhookVerificationError) {
-      return json({ error: 'Invalid webhook signature' }, { status: 401 });
+    event = verifyPolarWebhookEvent(rawBody, request.headers, secret);
+  } catch (err) {
+    if (err instanceof WebhookVerificationError) {
+      return json({ error: 'Invalid webhook signature' }, { status: 403 });
     }
-    console.error('Polar webhook verification error:', error);
     return json({ error: 'Invalid webhook payload' }, { status: 400 });
   }
 
   try {
-    if (event.type === 'order.created' || event.type === 'checkout.updated') {
-      const data = event.data as {
-        id?: string;
-        amount?: number;
-        totalAmount?: number;
-        currency?: string;
-        productId?: string;
-        productPriceId?: string;
-        metadata?: Record<string, unknown>;
-      };
-      const metadata = data?.metadata || {};
-      const userId = typeof metadata.userId === 'string' ? metadata.userId : '';
-      const creditsGranted = Number(metadata.credits || 0);
-      const paymentIntentId = data?.id;
+    if (event.type === 'order.paid') {
+      const order = event.data;
+      const metadata = order.metadata ?? {};
+      const userId = typeof metadata.userId === 'string' ? metadata.userId.trim() : '';
+      const creditsGranted = Number(metadata.credits ?? 0);
 
-      if (userId && creditsGranted > 0 && paymentIntentId) {
-        try {
-          await db.purchase.create({
-            data: {
-              userId,
-              provider: 'POLAR',
-              paymentIntentId,
-              productId: data.productId || 'polar-order',
-              priceId: data.productPriceId || 'polar-price',
-              amount: Number(data.totalAmount ?? data.amount ?? 0),
-              currency: data.currency || 'usd',
-              metadata: JSON.parse(JSON.stringify(metadata))
-            }
-          });
-        } catch (error) {
-          if (isPrismaUniqueError(error)) {
-            return json({ received: true, duplicate: true });
-          }
-          throw error;
-        }
-
-        await addCredits({
+      if (userId && Number.isSafeInteger(creditsGranted) && creditsGranted > 0) {
+        const result = await grantPurchaseCredits({
           userId,
-          amount: creditsGranted,
-          description: `Polar order: ${paymentIntentId}`,
-          type: 'PURCHASE',
-          metadata: { orderId: paymentIntentId }
+          provider: 'POLAR',
+          paymentIntentId: order.id,
+          productId: order.productId ?? 'polar-order',
+          priceId: order.subscriptionId ?? order.productId ?? 'polar-one-time',
+          amountPaidInCents: order.totalAmount ?? 0,
+          currency: order.currency ?? 'usd',
+          credits: creditsGranted,
+          description: `Polar order: ${order.id}`,
+          metadata: { orderId: order.id }
         });
+
+        if (!result.duplicated) {
+          await recordAuditLog({
+            userId,
+            action: 'credits.purchase',
+            entity: 'Purchase',
+            entityId: order.id,
+            metadata: { provider: 'POLAR', credits: creditsGranted }
+          });
+        }
       }
     }
 
     return json({ received: true });
-  } catch (error) {
-    console.error('Polar webhook error:', error);
+  } catch (err) {
+    console.error('Polar webhook processing error:', err);
     return json({ error: 'Webhook handler failed' }, { status: 500 });
   }
 };

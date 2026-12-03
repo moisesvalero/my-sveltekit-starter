@@ -69,9 +69,9 @@ The **document title** in the layout uses **`{$seo.title}`** (store in `src/lib/
 ### Stores and utilities
 
 ```ts
-import { toast } from '$lib/stores/toast';
-toast('Message', 'success'); // success | error | info | warning
-// Layout mounts `<Toaster />` (Sonner/shadcn) and `<ToastContainer />` for the legacy toast store.
+import { toast } from 'svelte-sonner';
+toast.success('Message'); // success | error | info | warning
+// Layout mounts `<Toaster />` (Sonner/shadcn).
 
 import { mode, toggleMode } from 'mode-watcher';
 // mode.current === 'dark' | 'light' | 'system', toggleMode() to toggle
@@ -83,7 +83,7 @@ import { t, locale, setLocale } from '$lib/i18n/index';
 // {$t('key')} to translate, setLocale('es'|'en')
 
 import { setSeo } from '$lib/seo';
-// setSeo({ title, description, ogImage, ... })
+// Prefer returning `seo` from `+page.ts` / `+page.server.ts` for SSR; `setSeo(...)` overrides on client.
 
 import { reveal } from '$lib/reveal';
 // use:reveal={{ stage: 'title'|'content', delay: 120 }}
@@ -179,86 +179,87 @@ let { title }: { title: string } = $props();
 
 ## SEO + GEO (Generative Engine Optimization)
 
-La plantilla trae SEO técnico **y** GEO automatizado. Solo es necesario escribir `setSeo({...})` en `+page.svelte` y todo lo demás se inyecta solo desde el layout.
+La plantilla trae SEO técnico **y** GEO automatizado SSR-first. Devuelve `seo` desde `+page.ts` / `+page.server.ts` para que Google, Open Graph y JSON-LD se rendericen en SSR (y usa `setSeo({...})` solo como override reactivo opcional en cliente).
 
-### `setSeo` — único punto de entrada
+### `seo` en `load()` (recomendado para SSR)
 
 ```ts
-import { setSeo } from '$lib/seo';
+// src/routes/mi-ruta/+page.ts
+import type { PageLoad } from './$types';
+import type { SeoState } from '$lib/seo';
 
-setSeo({
-  title: '...',
-  description: '...',
-  schemaType: 'WebPage', // WebPage | Article | FAQPage | HowTo | CollectionPage | …
-  keywords: ['svelte', 'starter'],
-  dateModified: new Date().toISOString(),
-  author: 'Tu nombre',
-
-  // GEO: estos dos campos hacen que ChatGPT/Perplexity te citen
-  faq: [{ question: '¿…?', answer: '…' }],
-  howto: [{ name: 'Paso 1', text: '…' }],
-
-  // Producto/aplicación (opcional)
-  softwareName: 'Mi App',
-  softwareCategory: 'BusinessApplication'
-});
+export const load: PageLoad = async ({ parent }) => {
+  const { locale } = await parent();
+  const seo: Partial<SeoState> = {
+    title: '...',
+    description: '...',
+    schemaType: 'WebPage', // WebPage | Article | FAQPage | HowTo | CollectionPage | …
+    keywords: ['svelte', 'starter'],
+    locale,
+    // GEO opcional:
+    faq: [{ question: '¿…?', answer: '…' }],
+    howto: [{ name: 'Paso 1', text: '…' }],
+    softwareName: 'Mi App',
+    softwareCategory: 'BusinessApplication'
+  };
+  return { seo };
+};
 ```
 
 ### Qué se inyecta automáticamente desde `+layout.svelte`
 
-- `<title>`, `<meta description>`, `<meta keywords>`, `<meta author>`
-- `<link rel="canonical">` calculado desde la ruta actual (no hace falta pasarlo)
+- `<title>`, `<meta description>`, `<meta keywords>`, `<meta author>` desde `page.data.seo` (con reset automático en `beforeNavigate` si se usó `setSeo`)
+- `<link rel="canonical">` calculado desde la ruta actual
 - Open Graph completo (`og:title/description/url/image/type/locale`)
 - Twitter Cards (`summary_large_image`)
-- `hreflang` ES/EN y `x-default`
 - `<link rel="alternate" type="text/plain" href="/llms.txt">`
 - `<link rel="alternate" type="text/markdown">` hacia el twin de la ruta (`/index.md`, `/ruta.md`)
-- `<html lang>` resuelto en SSR vía cookie `portfolio_locale` + `Accept-Language`
+- `<html lang>` resuelto en SSR vía cookie `site_locale` (o `portfolio_locale`) + `Accept-Language`
 - Content negotiation AEO en `hooks.server.ts` + header `Link` HTTP en HTML
 
 ### Qué se inyecta automáticamente desde `JsonLd.svelte`
 
-- `Organization` con logo y `sameAs`
-- `WebSite` con `SearchAction` (sitelinks searchbox)
+- `Organization` con logo PNG (`/favicon.png`) y `sameAs`
+- `WebSite`
 - Schema de página (`WebPage`/`Article`/...) con `inLanguage`
-- `BreadcrumbList` desde la URL
-- `FAQPage` si `setSeo({ faq: [...] })`
-- `HowTo` si `setSeo({ howto: [...] })`
-- `SoftwareApplication` si `setSeo({ softwareName: '...' })`
+- `BreadcrumbList` desde la URL (con decodificación segura y escape XSS en JSON-LD)
+- `FAQPage` si `seo.faq` está presente
+- `HowTo` si `seo.howto` está presente
+- `SoftwareApplication` si `seo.softwareName` está presente
 
 ### Endpoints GEO (todos dinámicos)
 
-| Endpoint                | Propósito                                                              | Genera contenido desde             |
-| ----------------------- | ---------------------------------------------------------------------- | ---------------------------------- |
-| `/sitemap.xml`          | Índice con hreflang ES/EN                                              | `src/lib/site-pages.ts`            |
-| `/robots.txt`           | Permisos para crawlers IA (GPTBot, Claude, Perplexity, Gemini, CCBot…) | `src/routes/robots.txt/+server.ts` |
-| `/llms.txt`             | Índice Markdown estándar [llmstxt.org](https://llmstxt.org)            | `site-pages.ts` + i18n             |
-| `/llms-full.txt`        | Contenido completo del sitio en Markdown para ingesta directa por LLMs | i18n                               |
-| `/index.md`, `/ruta.md` | Twins Markdown AEO por página (también vía `Accept: text/markdown`)    | `src/lib/aeo/builders/` + i18n     |
-| `/api/og?title=…`       | Open Graph SVG dinámico                                                | parámetro `title`                  |
+| Endpoint                | Propósito                                                                 | Genera contenido desde             |
+| ----------------------- | ------------------------------------------------------------------------- | ---------------------------------- |
+| `/sitemap.xml`          | Índice XML de rutas HTML indexables (sin twins `noindex`)                 | `src/lib/site-pages.ts`            |
+| `/robots.txt`           | Permisos para crawlers IA (GPTBot, ClaudeBot, Perplexity, Gemini, CCBot…) | `src/routes/robots.txt/+server.ts` |
+| `/llms.txt`             | Índice Markdown estándar [llmstxt.org](https://llmstxt.org)               | `site-pages.ts` + i18n             |
+| `/llms-full.txt`        | Contenido completo del sitio en Markdown para ingesta directa por LLMs    | i18n                               |
+| `/index.md`, `/ruta.md` | Twins Markdown AEO por página (también vía `Accept: text/markdown`)       | `src/lib/aeo/builders/` + i18n     |
+| `/api/og?title=…`       | Open Graph SVG dinámico                                                   | parámetro `title`                  |
 
 ### AEO (Markdown twins + content negotiation)
 
-Cada ruta indexable tiene un **twin Markdown** para agentes IA (spec [Dualmark](https://dualmark.dev/docs/spec/overview) / [acceptmarkdown](https://acceptmarkdown.com/)):
+Cada ruta con `aeoTwin !== false` tiene un **twin Markdown** para agentes IA (spec [Dualmark](https://dualmark.dev/docs/spec/overview) / [acceptmarkdown](https://acceptmarkdown.com/)):
 
-| Capa                         | Qué hace                                                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------------------------ |
-| `hooks.server.ts`            | Si `Accept: text/markdown`, URL `*.md` o User-Agent de crawler IA, responde twin con headers AEO |
-| `+layout.svelte`             | `<link rel="alternate" type="text/markdown" href="…">`                                           |
-| `src/lib/aeo/`               | Parser `Accept`, headers, builders desde i18n, registry                                          |
-| `src/routes/*.md/+server.ts` | URLs hermanas (`/index.md`, `/components.md`)                                                    |
+| Capa                         | Qué hace                                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `hooks.server.ts`            | Si `Accept: text/markdown`, URL `*.md` o crawler IA (excluyendo Googlebot/bingbot/Applebot), responde twin AEO |
+| `+layout.svelte`             | `<link rel="alternate" type="text/markdown" href="…">`                                                         |
+| `src/lib/aeo/`               | Parser `Accept`, headers anti-poisoning (`Cache-Control: private`), builders desde i18n, registry              |
+| `src/routes/*.md/+server.ts` | URLs hermanas (`/index.md`, `/components.md`)                                                                  |
 
-Headers en respuestas **twin** (no en HTML): `Content-Type: text/markdown`, `Vary: Accept`, `X-AEO-Version: 1.0`, `X-Markdown-Tokens`, `X-Robots-Tag: noindex`.
+Headers en respuestas **twin** (no en HTML): `Content-Type: text/markdown`, `Vary: Accept, Accept-Language, Cookie` (+ `User-Agent` en negociación), `Cache-Control: private`, `X-AEO-Version: 1.0`, `X-Markdown-Tokens`, `X-Robots-Tag: noindex`.
 
 ### Añadir una página nueva al GEO + AEO
 
 1. Crea la ruta en `src/routes/...`
-2. Llama a `setSeo({...})` en su `+page.svelte` ( `$effect` + `$locale` )
+2. Devuelve `seo` en `+page.ts` / `+page.server.ts` (y declara `depends(LOCALE_LOAD_DEPENDENCY)` si usas `+page.server.ts`)
 3. Añade entrada en `sitePages` (`src/lib/site-pages.ts`)
-4. Añade `buildXxxMarkdown` en `src/lib/aeo/builders/` y regístralo en `src/lib/aeo/registry.ts`
+4. Añade `buildXxxMarkdown` en `src/lib/aeo/builders/` y regístralo en `src/lib/aeo/registry.ts` (o marca `aeoTwin: false`)
 5. Crea `src/routes/<slug>.md/+server.ts` (home: `index.md`)
 
-Con eso entra en `/sitemap.xml` (HTML + `.md`), `/llms.txt`, `/llms-full.txt` y negociación AEO automáticamente.
+Con eso entra en `/sitemap.xml`, `/llms.txt`, `/llms-full.txt` y negociación AEO automáticamente.
 
 ---
 

@@ -1,6 +1,7 @@
 {
   "layout": {
     "title": "My SvelteKit Starter",
+    "skipLink": "Saltar al contenido",
     "nav": {
       "home": "Inicio",
       "components": "Componentes",
@@ -9,19 +10,24 @@
     },
     "footer": {
       "documentation": "Documentación",
+      "cookies": "Cookies",
       "builtBy": "Creado por"
     },
     "aria": {
+      "mainNav": "Navegación principal",
+      "mobileNav": "Menú de navegación móvil",
+      "sidebarNav": "Índice de componentes",
       "toggleMenu": "Abrir o cerrar menú",
       "closeMenuOverlay": "Cerrar menú",
       "theme": "Tema claro u oscuro",
-      "language": "Idioma"
+      "language": "Cambiar idioma"
     },
     "lang": {
       "toSpanish": "🇪🇸 ES",
       "toEnglish": "🇬🇧 EN"
     },
     "cookies": {
+      "bannerLabel": "Preferencias de cookies",
       "message": "Usamos cookies técnicas para recordar tus preferencias.",
       "policy": "Política de cookies",
       "necessary": "Solo necesarias",
@@ -29,6 +35,12 @@
       "savedAll": "Preferencias guardadas",
       "savedNecessary": "Solo cookies necesarias"
     }
+  },
+  "error": {
+    "notFoundTitle": "Página no encontrada",
+    "genericTitle": "Algo salió mal",
+    "fallbackMessage": "Ha ocurrido un error inesperado.",
+    "backHome": "Volver al inicio"
   },
   "cookiePolicy": {
     "seo": {
@@ -45,7 +57,7 @@
       },
       "optional": {
         "title": "Servicios opcionales",
-        "body": "Integraciones como analítica, chat, Sanity, Supabase o Sentry están desactivadas por defecto y deben configurarse de forma explícita en cada proyecto."
+        "body": "Integraciones como Better Auth, Polar, Stripe o Sentry están desactivadas por defecto y deben configurarse de forma explícita mediante variables de entorno."
       },
       "control": {
         "title": "Control del usuario",
@@ -53,6 +65,57 @@
       }
     },
     "backHome": "Volver al inicio"
+  },
+  "dashboard": {
+    "seo": {
+      "title": "Dashboard SaaS | My SvelteKit Starter",
+      "description": "Panel privado Micro-SaaS con Better Auth, organizaciones multitenant B2B y ledger atómico de créditos."
+    },
+    "backHome": "Volver al Inicio",
+    "breadcrumb": "Dashboard SaaS",
+    "badge": "Svelte 5 Runes & Better Auth",
+    "demoBanner": "Modo demo interactivo: configura DATABASE_URL y BETTER_AUTH_SECRET para activar sesiones reales y persistencia en PostgreSQL.",
+    "title": "Panel de Control & Organizaciones",
+    "subtitle": "Gestión de sesión privada, multitenencia B2B y balance contable de créditos atómico.",
+    "session": {
+      "title": "Sesión de Usuario",
+      "subtitle": "Better Auth con Prisma",
+      "roleLabel": "Rol del Sistema",
+      "statusLabel": "Estado de Cuenta",
+      "statusVerified": "Activo (Verificado)",
+      "statusUnverified": "Pendiente de verificación"
+    },
+    "org": {
+      "title": "Organización Activa",
+      "subtitle": "Multitenancy B2B",
+      "teamLabel": "Equipo Activo",
+      "membersLabel": "Miembros",
+      "membersCount": "4 miembros activos"
+    },
+    "twoFactor": {
+      "title": "Seguridad 2FA",
+      "subtitle": "TOTP con QR",
+      "statusLabel": "Doble Factor",
+      "enabled": "Configurado",
+      "disabled": "Desactivado",
+      "codesLabel": "Códigos de Rescate",
+      "codesCount": "8 códigos disponibles"
+    },
+    "credits": {
+      "title": "Balance de Créditos & Facturación",
+      "subtitle": "Ledger contable inmutable con transacciones atómicas Prisma y Polar / Stripe.",
+      "availableLabel": "Saldo Disponible",
+      "unit": "Créditos",
+      "unitLower": "créditos",
+      "consumeDemo": "Simular consumo (-25)",
+      "consumedToast": "Se consumieron 25 créditos (simulación demo).",
+      "insufficientToast": "Saldo insuficiente para consumir 25 créditos.",
+      "packsTitle": "Paquetes de Créditos Disponibles",
+      "oneTimePayment": "USD pago único",
+      "buyWithPolar": "Comprar con Polar",
+      "purchasedToast": "Paquete añadido en modo demo",
+      "checkoutNotice": "Configura POLAR_ACCESS_TOKEN y productos en Polar para iniciar checkout real."
+    }
   },
   "componentsPage": {
     "seo": {
@@ -77,15 +140,40 @@
     "title": "Componentes",
     "kicker": "Svelte 5 + Tailwind CSS. Listos para copiar y personalizar.",
     "sections": {
-      "button": { "desc": "5 variantes · 3 tamaños · enlace · disabled · loading" },
+      "button": { "desc": "6 variantes · 3 tamaños · enlace · disabled" },
       "card": { "desc": "3 variantes · composición", "content": "Contenido del card" },
-      "input": { "desc": "Texto, email y contraseña" },
-      "textarea": { "desc": "Entrada multilínea", "placeholder": "Escribe tu mensaje aquí…" },
+      "input": {
+        "desc": "Texto, email y contraseña",
+        "textLabel": "Campo de texto",
+        "emailLabel": "Correo electrónico",
+        "passwordLabel": "Contraseña"
+      },
+      "textarea": {
+        "desc": "Entrada multilínea",
+        "label": "Mensaje",
+        "placeholder": "Escribe tu mensaje aquí…"
+      },
       "label": { "desc": "Etiqueta accesible", "demo": "Nombre", "placeholder": "Tu nombre" },
       "spinner": { "desc": "Indicador SVG" },
       "skeleton": { "desc": "Placeholder con pulso" },
-      "copy": { "desc": "Copiar al portapapeles" },
-      "newsletter": { "desc": "Suscripción por email", "button": "Suscribirse" },
+      "copy": {
+        "desc": "Copiar al portapapeles",
+        "label": "Copiar",
+        "copied": "Copiado",
+        "error": "No se pudo copiar al portapapeles"
+      },
+      "newsletter": {
+        "desc": "Suscripción por email",
+        "title": "Suscríbete a la newsletter",
+        "subtitle": "Recibe las últimas novedades directamente en tu email.",
+        "emailLabel": "Correo electrónico",
+        "placeholder": "tu@email.com",
+        "button": "Suscribirse",
+        "sending": "Enviando…",
+        "success": "¡Gracias por suscribirte!",
+        "error": "Error al suscribir. Intenta de nuevo.",
+        "networkError": "Error de conexión."
+      },
       "toast": {
         "desc": "success · error · info · warning",
         "done": "¡Completado!",
@@ -93,7 +181,15 @@
         "warn": "Aviso",
         "info": "Info"
       },
-      "aiprompt": { "desc": "Área de prompt para IA", "placeholder": "Pregunta lo que quieras…" },
+      "aiprompt": {
+        "desc": "Área de prompt para IA",
+        "label": "Prompt para la IA",
+        "placeholder": "Pregunta lo que quieras…",
+        "submit": "Preguntar a la IA",
+        "thinking": "Pensando…",
+        "hint": "Demo local: conecta tu endpoint LLM en el callback onSubmit.",
+        "demoReply": "Respuesta demo recibida para:"
+      },
       "aboutDemo": {
         "title": "Sobre nosotros",
         "desc": "Ejemplo de sección corporativa: propuesta breve, valores y bloques que puedes reutilizar en cualquier landing."
@@ -102,6 +198,16 @@
         "title": "Portal & Dashboard SaaS",
         "desc": "Panel de control integral para Micro-SaaS con autenticación B2B (Better Auth), ledger de créditos atómico (Polar/Stripe) y métricas en tiempo real.",
         "badge": "SaaS Ready",
+        "card1Title": "Sesión & Multitenancy",
+        "card1Desc": "Better Auth + 2FA TOTP & Impersonation",
+        "card2Title": "Ledger Contable de Créditos",
+        "card2Unit": "créditos",
+        "card2Desc": "Transacciones atómicas (Polar & Stripe)",
+        "card3Title": "Seguridad & Auditoría",
+        "card3Value": "Protegido",
+        "card3Desc": "Rate limit, webhooks firmados y Audit Log en Prisma 7",
+        "ctaTitle": "¿Listo para probar la experiencia completa?",
+        "ctaSubtitle": "Interactúa con el consumo de créditos, recargas de saldo y controles de sesión en vivo.",
         "cta": "Explorar Dashboard Interactivo (/dashboard) →"
       },
       "pricingDemo": {
@@ -114,8 +220,8 @@
       },
       "ssrDemo": {
         "title": "Datos en el servidor (load)",
-        "desc": "Valores calculados en el servidor antes del HTML: hora y datos de ejemplo. El código está en src/routes/components/+page.ts.",
-        "chip": "+page.ts + SsrDemoPanel"
+        "desc": "Valores calculados en el servidor antes del HTML: hora y datos de ejemplo. El código está en src/routes/components/+page.server.ts.",
+        "chip": "+page.server.ts + SsrDemoPanel"
       },
       "blogDemo": {
         "title": "Blog — listado",
@@ -193,7 +299,7 @@
         "items": {
           "plantilla": {
             "q": "¿Qué es esta plantilla?",
-            "a": "Una base lista para webs modernas con SvelteKit 2 y Svelte 5: componentes UI (shadcn-svelte), SEO, i18n, modo oscuro y despliegue pensado para Vercel o Netlify."
+            "a": "Una base lista para webs modernas con SvelteKit 2 y Svelte 5: componentes UI (shadcn-svelte), SEO, i18n, modo oscuro y despliegue pensado para Vercel."
           },
           "principiante": {
             "q": "¿Necesito mucha experiencia en front?",
@@ -205,19 +311,19 @@
           },
           "deploy": {
             "q": "¿Cómo despliego en producción?",
-            "a": "Sube el repo a GitHub y conecta el proyecto a Vercel o Netlify. El build es pnpm run build; revisa PUBLIC_SITE_URL para SEO (sitemap y Open Graph)."
+            "a": "Sube el repo a GitHub y conecta el proyecto a Vercel. El build es pnpm run build; revisa PUBLIC_SITE_URL para SEO (sitemap y Open Graph)."
           },
           "i18n": {
             "q": "¿Cómo funcionan los idiomas?",
             "a": "Hay español e inglés con claves en src/lib/i18n. Para añadir otro idioma, crea un JSON nuevo, registra las traducciones y amplía el tipo de locale en el módulo i18n."
           },
           "cms": {
-            "q": "¿Puedo conectar un CMS?",
-            "a": "Sí. El repo incluye piezas opcionales para Sanity; también puedes consumir cualquier API (Strapi, Contentful, Markdown local) desde load o endpoints."
+            "q": "¿Puedo conectar un CMS o base de datos?",
+            "a": "Sí. Incluye Prisma 7 + PostgreSQL y Better Auth; también puedes consumir cualquier API o CMS headless desde load() o endpoints."
           },
           "seo": {
             "q": "¿Qué trae de SEO?",
-            "a": "Metadatos centralizados (setSeo), JSON-LD, sitemap, robots y cabeceras de seguridad en hooks.server.ts. Ajusta títulos y descripciones por ruta."
+            "a": "Metadatos SSR, JSON-LD seguro, sitemap, robots, llms.txt, twins Markdown AEO y cabeceras de seguridad en hooks.server.ts."
           },
           "rendimiento": {
             "q": "¿Está pensada para rendimiento?",
@@ -228,12 +334,12 @@
       "ssr": {
         "eyebrow": "Server Side Rendering",
         "title": "Demo de carga de datos",
-        "intro": "Los datos vienen de src/routes/components/+page.ts con load(). Misma ruta que el formulario demo (+page.server.ts).",
-        "serverTime": "Hora del servidor",
+        "intro": "Los datos vienen de src/routes/components/+page.server.ts con load(). Misma ruta que el formulario demo.",
+        "serverTime": "Hora del servidor (UTC)",
         "serverFact": "Dato del servidor",
         "magic": "Número mágico",
         "howTitle": "Cómo funciona",
-        "howBody": "1. +page.ts exporta load()\n2. Se ejecuta en el servidor\n3. Los datos llegan al +page.svelte vía props\n4. El componente los recibe con $props()",
+        "howBody": "1. +page.server.ts exporta load()\n2. Se ejecuta exclusivamente en el servidor\n3. Los datos llegan al +page.svelte vía props\n4. El componente los recibe con $props()",
         "facts": {
           "compiler": "SvelteKit compila tu código en el servidor"
         }
@@ -273,7 +379,8 @@
       "title": "La plantilla SvelteKit para quien solo quiere construir",
       "subtitle": "Runes, rutas, formularios, toasts, tema claro/oscuro y una galería de componentes que ya están en tu proyecto —no en un npm opaco. Fork, personaliza y despliega.",
       "ctaPrimary": "Crear proyecto",
-      "ctaSecondary": "Ver componentes"
+      "ctaSecondary": "Ver componentes",
+      "ctaDashboard": "Dashboard SaaS →"
     },
     "features": {
       "eyebrow": "Incluido",
@@ -292,7 +399,7 @@
       },
       "deploy": {
         "title": "SEO y salida a producción",
-        "desc": "Meta tags, JSON-LD, `/sitemap.xml`, `/robots.txt` y OG dinámico incluidos; conectas repo a Vercel o Netlify cuando tengas dominio."
+        "desc": "Meta tags SSR, JSON-LD, `/sitemap.xml`, `/robots.txt`, `/llms.txt` y OG dinámico incluidos; conecta el repo a Vercel cuando tengas dominio."
       },
       "ai": {
         "title": "Optimizado para Agentes IA",
@@ -301,6 +408,11 @@
       "product": {
         "title": "Experiencia de producto",
         "desc": "i18n ES/EN con `$t()`, modo claro/oscuro (mode-watcher), banner de cookies y JSON-LD: una landing usable, no un mock suelto."
+      },
+      "saas": {
+        "title": "Dashboard Micro-SaaS",
+        "desc": "Panel B2B completo con Better Auth, ledger atómico de créditos con Polar y Stripe, y registro de auditoría.",
+        "cta": "Explorar Dashboard →"
       }
     },
     "steps": {
@@ -319,7 +431,7 @@
       },
       "step4": {
         "title": "Personaliza y despliega",
-        "desc": "Cambia nombre y enlaces en la config del proyecto, ajusta textos y colores del tema, ejecuta `pnpm run build` y sube a Vercel, Netlify o el hosting que uses."
+        "desc": "Cambia nombre y enlaces en la config del proyecto, ajusta textos y colores del tema, ejecuta `pnpm run build` y sube a Vercel o el hosting que uses."
       }
     },
     "cta": {
@@ -327,357 +439,5 @@
       "subtitle": "Explora la galería, copia patrones de UI y sustituye la marca por la tuya: esta plantilla es el punto de partida, no el techo.",
       "button": "Ver componentes"
     }
-  },
-  "hero": {
-    "eyebrow": "Svelte Starter · Kit creativo de interfaces",
-    "title": "Creative UI Toolkit for Modern Web Apps",
-    "cta_primary": "Consigue Svelte Starter",
-    "cta_secondary": "Explorar componentes",
-    "pill": "Svelte Starter · Kit creativo de interfaces",
-    "titleLine1": "Kit creativo de UI",
-    "titleLine2": "para apps web modernas",
-    "subtitle": "Diseña y lanza interfaces limpias, rápidas y elegantes con un sistema visual premium y una experiencia de producto moderna.",
-    "ctaPrimary": "Consigue Svelte Starter",
-    "ctaSecondary": "Explorar componentes",
-    "footnote": "Sin plantillas genéricas. Secciones de producto modernas listas para combinar, animar y llevar a producción."
-  },
-  "socialProof": {
-    "eyebrow": "Con la confianza de equipos que usan",
-    "stats": {
-      "components": "Componentes premium",
-      "delivery": "Entrega más rápida",
-      "support": "Soporte prioritario"
-    }
-  },
-  "workflow": {
-    "eyebrow": "Cómo encaja Svelte Starter en tu flujo",
-    "title": "De wireframe a <span class='gradient-text'>interfaz pulida</span><br>en horas, no semanas.",
-    "subtitle": "Combina bloques listos, ajusta tokens y lanza kits de UI sin ahogarte en archivos de Figma.",
-    "step1_num": "01 — DISEÑO",
-    "step1_title": "Define tus bloques UI",
-    "step1_desc": "Elige espaciado, tokens de estilo y patrones de layout de un sistema de diseño curado.",
-    "step2_num": "02 — CONSTRUCCIÓN",
-    "step2_title": "Compón en Svelte",
-    "step2_desc": "Añade componentes reutilizables directamente a tu proyecto. Sin complicaciones.",
-    "step3_num": "03 — LANZAMIENTO",
-    "step3_title": "Lanza pantallas pulidas",
-    "step3_desc": "Despliega interfaces perfectas al píxel con motion e interacciones listas para usar."
-  },
-  "componentGallery": {
-    "eyebrow": "UN KIT, NO SOLO UNA PLANTILLA",
-    "titlePrefix": "Crea experiencias de producto completas con ",
-    "titleAccent": "bloques de UI listos para usar.",
-    "subtitle": "Intercambia secciones, ajusta tokens y mantén todo alineado con tu marca sin tocar una herramienta de diseño cada vez.",
-    "ui1": {
-      "title": "Panel de analítica",
-      "live": "En vivo",
-      "users": "Usuarios",
-      "revenue": "Ingresos",
-      "uptime": "Disponibilidad",
-      "dayMon": "Lun",
-      "dayTue": "Mar",
-      "dayWed": "Mié",
-      "dayThu": "Jue",
-      "dayFri": "Vie",
-      "daySat": "Sáb",
-      "daySun": "Dom"
-    },
-    "ui2": {
-      "title": "Catálogo de productos",
-      "item1": "Kit UI Pro",
-      "item2": "Set de iconos",
-      "item3": "Formularios",
-      "new": "Nuevo",
-      "sale": "Oferta",
-      "free": "Gratis",
-      "addToCart": "Añadir al carrito"
-    },
-    "ui3": {
-      "title": "Elige tu plan",
-      "monthly": "Mensual",
-      "annual": "Anual",
-      "starter": "Starter",
-      "pro": "Pro",
-      "team": "Equipo",
-      "starterBtn": "Comenzar",
-      "proBtn": "Elegir Pro",
-      "teamBtn": "Contactar",
-      "perMonth": "/ mes",
-      "starterFeat1": "5 componentes",
-      "starterFeat2": "Soporte básico",
-      "proFeat1": "Todos los componentes",
-      "proFeat2": "Soporte prioritario",
-      "proFeat3": "Actualizaciones",
-      "teamFeat1": "Ilimitado",
-      "teamFeat2": "Acceso para equipo"
-    },
-    "ui4": {
-      "name": "Sarah Design",
-      "online": "En línea",
-      "msg1": "¡Hola! Los nuevos componentes se ven increíbles 🎉",
-      "msg2": "¡Gracias! Acabo de subir la actualización ✨",
-      "placeholder": "Escribe un mensaje..."
-    },
-    "ui5": {
-      "month": "Marzo 2026",
-      "day1": "D",
-      "day2": "L",
-      "day3": "M",
-      "day4": "X",
-      "day5": "J",
-      "day6": "V",
-      "day7": "S",
-      "event1": "Revisión de diseño",
-      "event2": "Reunión diaria"
-    },
-    "ui6": {
-      "name": "Jane Doe",
-      "role": "Diseñadora de producto · Pro",
-      "preferences": "Preferencias",
-      "darkMode": "Modo oscuro",
-      "notifications": "Notificaciones",
-      "storageUsed": "Almacenamiento usado"
-    },
-    "cards": {
-      "dashboardTitle": "Resumen del panel",
-      "dashboardTag": "Layout",
-      "productTitle": "Destacados de producto",
-      "productTag": "Comercio",
-      "pricingTitle": "Módulo de precios",
-      "pricingTag": "Comercio",
-      "messagingTitle": "Interfaz de mensajes",
-      "messagingTag": "Navegación",
-      "calendarTitle": "Bloque de calendario",
-      "calendarTag": "Datos",
-      "workspaceTitle": "Espacio de trabajo",
-      "workspaceTag": "Navegación"
-    }
-  },
-  "useCases": {
-    "eyebrow": "Creado para equipos de producto exigentes",
-    "title": "Usa Svelte Starter donde una UI limpia y rápida realmente importa.",
-    "case1Title": "Paneles SaaS",
-    "case1Desc": "Compone vistas de analítica, configuración y facturación con una experiencia coherente en todo el producto.",
-    "case2Title": "Herramientas internas",
-    "case2Desc": "Da a tus equipos de operaciones y soporte interfaces tan pulidas como el producto público.",
-    "case3Title": "Proyectos de cliente",
-    "case3Desc": "Reutiliza una base fiable de SvelteKit en cada proyecto sin perder identidad de marca.",
-    "case4Title": "Handoffs de diseño",
-    "case4Desc": "Acorta la distancia entre Figma y código con secciones que reflejan patrones de producto modernos."
-  },
-  "usecases": {
-    "eyebrow": "El kit de UI que lo cambia todo",
-    "line1": "Crea interfaces",
-    "line2": "que se sientan",
-    "line2_accent": "vivas.",
-    "line3": "Entrega",
-    "word1": "rápido.",
-    "word2": "hoy.",
-    "word3": "mejor.",
-    "word4": "inteligente.",
-    "stat1": "Componentes UI",
-    "stat2": "Desarrolladores",
-    "stat3": "Valoración media",
-    "cta": "Obtener Svelte Starter"
-  },
-  "superpowers": {
-    "eyebrow": "Explora Svelte Starter de una forma totalmente nueva.",
-    "title": "Superpoderes cotidianos para interfaces de producto modernas.",
-    "card1Title": "Tokens de diseño listos",
-    "card1Desc": "Tipografía, espaciado y radios consistentes desde el primer día, sin pelear con un sistema gigante.",
-    "card2Title": "Motion sin fricción",
-    "card2Desc": "Scroll reveal, estados hover y microinteracciones pulidas ya vienen conectadas y listas para ajustar.",
-    "card3Title": "Componentes composables",
-    "card3Desc": "Secciones tipo bloques: hero, precios, FAQ y más, todas encajan sin romper el ritmo del layout.",
-    "card4Title": "Listo para Svelte 5",
-    "card4Desc": "Estado con runes, acciones y tipado TypeScript para una experiencia de desarrollo tan moderna como la UI.",
-    "card5Title": "Opinionado pero flexible",
-    "card5Desc": "Buenas decisiones por defecto en espaciado y ritmo visual, con CSS claro para adaptarlo a tu marca.",
-    "card6Title": "Patrones listos para producción",
-    "card6Desc": "Pensado para productos reales: incluye estados de carga, vacío y error desde el inicio."
-  },
-  "features": {
-    "title": "Diseñado para <span class='gradient-text'>interfaces modernas</span>",
-    "subtitle": "Componentes listos para producción con una estética cuidada, rendimiento moderno y una experiencia visual consistente en todo tu producto.",
-    "cards": {
-      "cleanTitle": "Componentes limpios",
-      "cleanDesc": "Construye interfaces limpias y modernas con componentes simples y reutilizables.",
-      "fastTitle": "Rápido por defecto",
-      "fastDesc": "Svelte compila tu código para velocidad, para que tu UI sea rápida desde el inicio.",
-      "premiumTitle": "Diseño premium",
-      "premiumDesc": "Estilo visual minimalista, tipografía expresiva y microinteracciones refinadas.",
-      "customTitle": "Totalmente personalizable",
-      "customDesc": "Adapta color, tipografía y espaciado con tokens de diseño en segundos."
-    },
-    "mockup": {
-      "storeTitle": "Tienda Svelte Starter",
-      "storeSub": "247 componentes disponibles",
-      "searchPlaceholder": "Componentes de dashboard...",
-      "segAll": "Todo",
-      "segLayout": "Layout",
-      "segForms": "Formularios",
-      "segCharts": "Gráficos",
-      "new": "NUEVO",
-      "hot": "TOP",
-      "dashboardKit": "Kit de dashboard",
-      "analyticsUi": "UI de analítica",
-      "popular": "Componentes populares",
-      "seeAll": "Ver todo",
-      "recent": "Añadidos recientemente",
-      "grid": "Cuadrícula",
-      "list": "Lista",
-      "form": "Formulario",
-      "chart": "Gráfico",
-      "free": "Gratis",
-      "heroSection": "Sección Hero",
-      "landingSvelte": "Landing · Svelte",
-      "pricingTable": "Tabla de precios",
-      "commerceReact": "Comercio · React",
-      "home": "Inicio",
-      "browse": "Explorar",
-      "library": "Biblioteca",
-      "profile": "Perfil"
-    }
-  },
-  "pricing": {
-    "title": "Precios simples y transparentes",
-    "subtitle": "Elige el plan que mejor se adapta a tu equipo y etapa de crecimiento.",
-    "starterTitle": "Starter",
-    "proTitle": "Pro",
-    "teamsTitle": "Equipos",
-    "monthly": "Mensual",
-    "yearly": "Anual",
-    "starterDesc": "Perfecto para side projects y MVPs iniciales.",
-    "starterBtn": "Empezar con Starter",
-    "starterFeat1": "✓ 10 proyectos activos",
-    "starterFeat2": "✓ Acceso a layouts base",
-    "starterFeat3": "✓ Actualizaciones mensuales",
-    "proDesc": "El mejor plan para equipos que publican productos en producción.",
-    "proBtn": "Elegir Pro",
-    "proFeat1": "✓ Proyectos ilimitados",
-    "proFeat2": "✓ Componentes premium",
-    "proFeat3": "✓ Soporte prioritario 24/7",
-    "teamsDesc": "Para equipos de producto que avanzan rápido en varios productos.",
-    "teamsBtn": "Hablar con ventas",
-    "teamsFeat1": "✓ Hasta 10 usuarios",
-    "teamsFeat2": "✓ Tokens de diseño compartidos",
-    "teamsFeat3": "✓ Soporte prioritario dedicado"
-  },
-  "testimonials": {
-    "eyebrow": "Diseñadores y builders nos recomiendan",
-    "title": "Recupera el equilibrio en tu trabajo de interfaces.",
-    "cta": "Descargar vista previa de Svelte Starter",
-    "roles": {
-      "r1": "Diseñadora de producto en Brightlabs",
-      "r2": "Frontend freelance",
-      "r3": "Head of Product en Flowstack",
-      "r4": "Growth Lead en Shiply",
-      "r5": "Design Engineer",
-      "r6": "Product Manager en LinearOps",
-      "r7": "Lead Designer remoto",
-      "r8": "Consultor de Design Systems",
-      "r9": "Diseñadora de producto freelance",
-      "r10": "Design Lead en Pixelwave",
-      "r11": "CTO en RelayOS",
-      "r12": "Design Systems Lead",
-      "r13": "Ingeniero Frontend",
-      "r14": "UX Engineer",
-      "r15": "Desarrollador full-stack",
-      "r16": "Senior Frontend",
-      "r17": "Sales Engineer",
-      "r18": "Founder en Orbit Kit",
-      "r19": "Staff Engineer",
-      "r20": "Founder en Orbit Kit",
-      "r21": "Staff Frontend en Northwind",
-      "r22": "VP of Engineering",
-      "r23": "Founder en Launchly",
-      "r24": "Solutions Architect",
-      "r25": "Analytics Lead",
-      "r26": "Ingeniero de software"
-    },
-    "quotes": {
-      "q1": "Pasamos de páginas de marketing estáticas a flujos completos en SvelteKit en días. Svelte Starter nos dio un lenguaje visual coherente sin pelear con Figma en cada iteración.",
-      "q2": "Como freelance, por fin tengo un punto de partida serio. Reutilizo la misma base en clientes distintos y cada proyecto sigue sintiéndose único gracias a secciones y tokens.",
-      "q3": "Nuestro equipo de producto puede prototipar ideas nuevas directamente en SvelteKit sin esperar HTML manual cada vez. Las microinteracciones se sienten perfectas por defecto.",
-      "q4": "Desde que migramos el sitio de marketing a Svelte Starter, el equipo dejó de decir 'lo hacemos mañana' y empezó a decir 'esto sale hoy 🚀'.",
-      "q5": "Lo usamos como base para tres productos distintos y casi nadie lo nota. Cambiamos tokens, logos y copy, y funciona. Se siente como un sistema de diseño vivo ✨.",
-      "q6": "Cada sprint arranca clonando un layout de Svelte Starter en lugar de reciclar páginas antiguas. Solo eso nos ahorra horas de debates de diseño 🙌.",
-      "q7": "Nuestro equipo remoto comparte capturas de la landing en Slack como si fueran nuevos shots de Dribbble. Y encima todo está en producción real 😍.",
-      "q8": "Montamos un mini sistema de diseño sobre Svelte Starter y, por primera vez, diseño y código avanzan a la misma velocidad. Adiós al pixel perfect eterno 🧩.",
-      "q9": "El cliente pensaba que habíamos contratado una agencia carísima. En realidad eran layouts de Svelte Starter con unos ajustes de marca 😏.",
-      "q10": "Svelte Starter nos permite mantener una librería de componentes coherente entre producto, marketing y dashboards internos sin duplicar trabajo ⚙️.",
-      "q11": "La sensación es la de abrir una app madura desde el día uno. Solo conectamos datos y empezamos a iterar.",
-      "q12": "Antes teníamos cuatro versiones del mismo botón. Ahora todo sale del mismo kit y el equipo de soporte nos manda corazones en Slack 💜.",
-      "q13": "Nunca pensé que disfrutaría tanto montando tablas y pantallas de configuración. Svelte Starter hace premium incluso las vistas rutinarias 😅.",
-      "q14": "Pasamos de 'no toques esa vista que se rompe' a 'clona el patrón de Svelte Starter y adáptalo'. Es una mentalidad totalmente distinta 💡.",
-      "q15": "El handoff con back-end ahora es compartir componentes. Menos tickets, menos capturas y muchos más pull requests felices 🤝.",
-      "q16": "Hay detalles de motion que parecen de apps como Linear o Superlist. Y lo mejor: el CSS sigue limpio y legible 👀.",
-      "q17": "Convertimos un prototipo de Figma en una demo navegable en una tarde. El equipo de ventas nos mandó un GRACIAS en mayúsculas 🔥.",
-      "q18": "Esta landing nos permitió validar el mensaje de producto en días. Solo cambiamos copy y datos, porque la base de diseño ya estaba hecha.",
-      "q19": "Navegar Svelte Starter se siente como las mejores apps modernas de productividad, pero sigue siendo código Svelte que controlamos por completo.",
-      "q20": "Esta landing nos permitió validar el mensaje de producto en días. Solo cambiamos copy y datos, con la base de diseño ya resuelta ✅.",
-      "q21": "Se lo pasamos a marketing y ahora pueden crear páginas nuevas por su cuenta. Yo solo reviso el pull request y sonrío 😎.",
-      "q22": "El código de Svelte Starter es tan limpio que hasta nuestro CTO, súper exigente, nos dio luz verde a la primera 🧠.",
-      "q23": "En demos con inversores usamos directamente una landing hecha con Svelte Starter. Nadie preguntó por el diseño, solo por el roadmap. Eso lo dice todo 💬.",
-      "q24": "Conectamos Svelte Starter a nuestra API y en una tarde teníamos un mini portal para clientes que parecía pulido durante meses ✨.",
-      "q25": "El equipo de data pidió 'algo rápido' para mostrar métricas. Les dimos un dashboard con Svelte Starter y ahora no quieren otra cosa 📊.",
-      "q26": "Me encanta abrir el repo de la landing, tocar un par de props y ver cambios reales en minutos. Cero miedo a romper el diseño 💻."
-    }
-  },
-  "deepDetails": {
-    "eyebrow": "Detalles que marcan la diferencia en UI de producto.",
-    "title": "Pasa de idea a interfaz publicada sin fricción.",
-    "subtitle": "Svelte Starter cuida los detalles que hacen grande a una UI de producto: estados, espaciado, ritmo visual y accesibilidad.",
-    "items": {
-      "item1Text": "Layouts listos para tiempo real en dashboards colaborativos.",
-      "item1Tag": "Dashboards listos para producción",
-      "item2Text": "Secciones reutilizables para precios, onboarding y anuncios dentro del producto.",
-      "item2Tag": "Reutiliza sin perder personalidad",
-      "item3Text": "Patrones pensados para modo offline en apps que no pueden fallar.",
-      "item3Tag": "Preparado para condiciones reales",
-      "item4Text": "Tarjetas tipo widget para métricas, activity feeds y vistas operativas.",
-      "item4Tag": "Bloques que parecen producto real",
-      "item5Text": "Layouts anidados para vistas complejas sin perder claridad.",
-      "item5Tag": "Complejo por dentro, claro por fuera",
-      "item6Text": "TypeScript y runes de Svelte 5 para un flujo moderno de desarrollo.",
-      "item6Tag": "DX y diseño al mismo nivel",
-      "item7Text": "Integraciones limpias con APIs REST y GraphQL.",
-      "item7Tag": "Conecta tus datos en minutos",
-      "item8Text": "Estados de carga, error y vacío coherentes en toda la app.",
-      "item8Tag": "Nunca más pantallas rotas",
-      "item9Text": "Animaciones suaves sin comprometer el rendimiento.",
-      "item9Tag": "Motion pensado para producto",
-      "item10Text": "Accesibilidad por defecto: foco visible, contraste y roles semánticos.",
-      "item10Tag": "Bonito y realmente usable",
-      "item11Text": "Plantillas de email transaccional alineadas con la UI de tu producto.",
-      "item11Tag": "Experiencia consistente de punta a punta",
-      "item12Text": "Componentes listos para dark mode sin rehacer todo el tema.",
-      "item12Tag": "Un solo kit, dos modos pulidos",
-      "item13Text": "Patrones de navegación para productos con múltiples equipos y espacios.",
-      "item13Tag": "Escala sin perder contexto",
-      "item14Text": "Layouts de estado vacío que invitan a actuar en lugar de bloquear al usuario.",
-      "item14Tag": "Estados vacíos que hacen avanzar",
-      "item15Text": "Microcopy sugerido para CTAs, estados y tooltips de producto.",
-      "item15Tag": "Texto y diseño trabajando juntos"
-    }
-  },
-  "faqCta": {
-    "eyebrow": "Listo para construir",
-    "titleLine1": "Tu próxima interfaz",
-    "titleLine2": "empieza aquí.",
-    "subtitle": "Deja de construir desde cero. Svelte Starter te da todo lo que necesitas para lanzar productos bonitos en horas, no en semanas.",
-    "primary": "Consigue Svelte Starter",
-    "secondary": "Explorar componentes",
-    "proofCount": "2,400+",
-    "proofText": "desarrolladores confían en Svelte Starter",
-    "ratingScore": "4.9",
-    "ratingText": "/ 5 de valoración"
-  },
-  "footer": {
-    "tagline": "El último kit de UI que vas a necesitar.",
-    "statusFallback": "ALC / ESP",
-    "backToTopAria": "Volver arriba",
-    "rights": "Todos los derechos reservados.",
-    "designedBy": "Diseñado por"
   }
 }

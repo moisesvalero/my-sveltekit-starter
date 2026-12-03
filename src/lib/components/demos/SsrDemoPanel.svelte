@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Container from '$lib/components/ui/Container.svelte';
-  import Section from '$lib/components/ui/Section.svelte';
-  import Grid from '$lib/components/ui/Grid.svelte';
   import { Card } from '$lib/components/ui/card';
+  import Container from '$lib/components/ui/Container.svelte';
+  import Grid from '$lib/components/ui/Grid.svelte';
+  import Section from '$lib/components/ui/Section.svelte';
   import { t } from '$lib/i18n';
 
   let {
@@ -14,6 +14,16 @@
     serverFactKey: string;
     magicNumber: number;
   } = $props();
+
+  const formattedUtcTime = $derived.by(() => {
+    const date = new Date(serverTime);
+    if (Number.isNaN(date.getTime())) return serverTime;
+    return `${new Intl.DateTimeFormat('en-GB', {
+      dateStyle: 'medium',
+      timeStyle: 'medium',
+      timeZone: 'UTC'
+    }).format(date)} UTC`;
+  });
 </script>
 
 <div class="demo-pages text-left">
@@ -35,23 +45,23 @@
     <Container>
       <Grid columns={3}>
         <Card class="bg-gradient-to-br from-blue-50/30 to-transparent p-5 dark:from-blue-950/20">
-          <h4 class="mb-2 text-base font-semibold text-foreground">
+          <h3 class="mb-2 text-base font-semibold text-foreground">
             {$t('componentsPage.demos.ssr.serverTime')}
-          </h4>
-          <p class="text-sm text-muted-foreground">{new Date(serverTime).toLocaleString()}</p>
+          </h3>
+          <p class="text-sm text-muted-foreground">{formattedUtcTime}</p>
         </Card>
         <Card class="bg-gradient-to-br from-blue-50/30 to-transparent p-5 dark:from-blue-950/20">
-          <h4 class="mb-2 text-base font-semibold text-foreground">
+          <h3 class="mb-2 text-base font-semibold text-foreground">
             {$t('componentsPage.demos.ssr.serverFact')}
-          </h4>
+          </h3>
           <p class="text-sm text-muted-foreground">
             {$t(`componentsPage.demos.ssr.facts.${serverFactKey}`)}
           </p>
         </Card>
         <Card class="bg-gradient-to-br from-blue-50/30 to-transparent p-5 dark:from-blue-950/20">
-          <h4 class="mb-2 text-base font-semibold text-foreground">
+          <h3 class="mb-2 text-base font-semibold text-foreground">
             {$t('componentsPage.demos.ssr.magic')}
-          </h4>
+          </h3>
           <p class="text-sm text-muted-foreground">{magicNumber}</p>
         </Card>
       </Grid>

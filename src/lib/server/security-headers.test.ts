@@ -2,19 +2,27 @@ import { describe, expect, it } from 'vitest';
 import { applySecurityHeaders } from './security-headers';
 
 describe('security headers', () => {
-  it('aplica aislamiento cross-origin sin romper embeds credenciales', () => {
+  it('aplica cabeceras clave en produccion', () => {
     const headers = new Headers();
-
     applySecurityHeaders(headers, { building: false, dev: false, pathname: '/' });
 
-    expect(headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin');
-    expect(headers.get('Cross-Origin-Embedder-Policy')).toBe('credentialless');
+    expect(headers.get('Content-Security-Policy')).toContain("default-src 'self'");
+    expect(headers.get('Content-Security-Policy')).not.toContain('typebot.io');
+    expect(headers.get('Strict-Transport-Security')).toContain('max-age=63072000');
+    expect(headers.get('X-Frame-Options')).toBe('DENY');
+    expect(headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(headers.get('Permissions-Policy')).toContain('payment=(self)');
     expect(headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
   });
 
-  it('no aplica cabeceras runtime durante build', () => {
-    const headers = new Headers();
+  it('permite cross-origin en assets publicos de Open Graph', () => {
+    const ogHeaders = new Headers();
+    applySecurityHeaders(ogHeaders, { building: false, dev: false, pathname: '/api/og' });
+    expect(ogHeaders.get('Cross-Origin-Resource-Policy')).toBe('cross-origin');
+  });
 
+  it('omite cabeceras durante building', () => {
+    const headers = new Headers();
     applySecurityHeaders(headers, { building: true, dev: false, pathname: '/' });
 
     expect(headers.has('Content-Security-Policy')).toBe(false);
@@ -37,6 +45,6 @@ describe('security headers', () => {
       pathname: '/favicon.svg'
     });
     expect(staticHeaders.get('Cache-Control')).not.toContain('immutable');
-    expect(staticHeaders.get('Cache-Control')).toContain('max-age=86400');
+    expect(staticHeaders.get('Cache-Control')).toContain('stale-while-revalidate');
   });
 });

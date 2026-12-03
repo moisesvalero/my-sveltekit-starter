@@ -1,84 +1,88 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
-import { db } from '$lib/server/db/client';
-import { addCredits } from '$lib/server/payments/credits';
-import { verifyStripeWebhookSignature } from '$lib/server/payments/webhook-signatures';
+import { getPaymentConfig } from '$lib/server/payments/config';
+import { grantPurchaseCredits } from '$lib/server/payments/credits';
+import { verifyStripeWebhookSignature } from '$lib/server/payments/webhook-verify';
+import { recordAuditLog } from '$lib/server/security/audit';
 
-function isPrismaUniqueError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    (error as { code?: unknown }).code === 'P2002'
-  );
+interface StripeCheckoutSession {
+  id?: string;
+  payment_intent?: string | null;
+  payment_status?: string;
+  amount_total?: number | null;
+  currency?: string | null;
+  metadata?: Record<string, string | undefined>;
+}
+
+interface StripeWebhookPayload {
+  type?: string;
+  data?: {
+    object?: StripeCheckoutSession;
+  };
 }
 
 export const POST: RequestHandler = async ({ request }) => {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  const secret = getPaymentConfig().stripe.webhookSecret;
   if (!secret) {
     return json({ error: 'Stripe webhook secret not configured' }, { status: 500 });
   }
 
-  const rawBody = await request.text();
   const signature = request.headers.get('stripe-signature');
-
   if (!signature) {
     return json({ error: 'Missing stripe-signature header' }, { status: 400 });
   }
 
+  const rawBody = await request.text();
+
   if (!verifyStripeWebhookSignature(rawBody, signature, secret)) {
-    return json({ error: 'Invalid stripe-signature header' }, { status: 401 });
+    return json({ error: 'Invalid stripe-signature header' }, { status: 403 });
+  }
+
+  let payload: StripeWebhookPayload;
+  try {
+    payload = JSON.parse(rawBody) as StripeWebhookPayload;
+  } catch {
+    return json({ error: 'Invalid JSON payload' }, { status: 400 });
   }
 
   try {
-    const payload = JSON.parse(rawBody);
-
     if (payload.type === 'checkout.session.completed') {
       const session = payload.data?.object;
-      const userId = typeof session?.metadata?.userId === 'string' ? session.metadata.userId : '';
-      const credits = Number(session?.metadata?.credits || 0);
-      const paymentIntentId =
-        typeof session?.payment_intent === 'string'
-          ? session.payment_intent
-          : typeof session?.id === 'string'
-            ? session.id
-            : '';
+      const isPaid = session?.payment_status === 'paid';
+      const userId = session?.metadata?.userId?.trim() ?? '';
+      const credits = Number(session?.metadata?.credits ?? 0);
+      const paymentIntentId = session?.payment_intent || session?.id || '';
 
-      if (userId && credits > 0 && paymentIntentId) {
-        try {
-          await db.purchase.create({
-            data: {
-              userId,
-              provider: 'STRIPE',
-              paymentIntentId,
-              productId: String(session?.metadata?.productId || 'stripe-checkout'),
-              priceId: String(session?.metadata?.priceId || 'stripe-price'),
-              amount: Number(session?.amount_total ?? 0),
-              currency: String(session?.currency || 'usd'),
-              metadata: JSON.parse(JSON.stringify(session.metadata || {}))
-            }
-          });
-        } catch (error) {
-          if (isPrismaUniqueError(error)) {
-            return json({ received: true, duplicate: true });
-          }
-          throw error;
-        }
-
-        await addCredits({
+      if (isPaid && userId && paymentIntentId && Number.isSafeInteger(credits) && credits > 0) {
+        const result = await grantPurchaseCredits({
           userId,
-          amount: credits,
-          description: `Stripe checkout session: ${session.id}`,
-          type: 'PURCHASE',
-          metadata: { sessionId: session.id, paymentIntentId }
+          provider: 'STRIPE',
+          paymentIntentId,
+          productId: session?.metadata?.packId || 'stripe-checkout',
+          priceId: session?.metadata?.priceId || 'stripe-one-time',
+          amountPaidInCents: session?.amount_total ?? 0,
+          currency: session?.currency ?? 'usd',
+          credits,
+          description: `Stripe checkout session: ${session?.id || paymentIntentId}`,
+          metadata: { sessionId: session?.id }
         });
+
+        if (!result.duplicated) {
+          await recordAuditLog({
+            userId,
+            action: 'credits.purchase',
+            entity: 'Purchase',
+            entityId: paymentIntentId,
+            metadata: { provider: 'STRIPE', credits }
+          });
+        }
       }
     }
 
     return json({ received: true });
-  } catch (error) {
-    console.error('Stripe webhook processing error:', error);
+  } catch (err) {
+    console.error('Stripe webhook processing error:', err);
     return json({ error: 'Webhook handler failed' }, { status: 500 });
   }
 };

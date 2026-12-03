@@ -1,15 +1,33 @@
+import { env } from '$env/dynamic/public';
+import { normalizeBaseUrl } from '$lib/base-url';
+import { checkRateLimit, getClientIp } from '$lib/server/security/rate-limit';
+import { siteConfig } from '$lib/site-config';
 import type { RequestHandler } from './$types';
+
+const MAX_TITLE_LENGTH = 80;
 
 function escapeXml(s: string): string {
   return s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-export const GET: RequestHandler = async ({ url }) => {
-  const title = url.searchParams.get('title') || 'My SvelteKit Starter';
+export const GET: RequestHandler = async ({ request, url }) => {
+  const ip = getClientIp(request);
+  const limit = checkRateLimit(`og:${ip}`, { limit: 120, windowMs: 60_000 });
+  if (!limit.allowed) {
+    return new Response('Too Many Requests', {
+      status: 429,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+
+  const rawTitle = (url.searchParams.get('title') || siteConfig.name).trim();
+  const title = rawTitle.slice(0, MAX_TITLE_LENGTH) || siteConfig.name;
+  const host = new URL(normalizeBaseUrl(env.PUBLIC_SITE_URL)).host;
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
@@ -30,15 +48,15 @@ export const GET: RequestHandler = async ({ url }) => {
     <path d="M106.889 270.841c-23.102 6.007-47.497-3.036-61.103-22.648a52.685 52.685 0 0 1-9.003-39.85 49.978 49.978 0 0 1 1.713-6.693l1.35-4.115 3.671 2.697a92.447 92.447 0 0 0 28.036 14.007l2.663.808-.245 2.659a16.067 16.067 0 0 0 2.89 10.656 17.143 17.143 0 0 0 18.397 6.828 15.786 15.786 0 0 0 4.403-1.935l71.67-45.672a14.922 14.922 0 0 0 6.734-9.977 15.923 15.923 0 0 0-2.713-12.011 17.156 17.156 0 0 0-18.404-6.832 15.78 15.78 0 0 0-4.396 1.933l-27.35 17.434a52.298 52.298 0 0 1-14.553 6.391c-23.101 6.007-47.497-3.036-61.101-22.649a52.681 52.681 0 0 1-9.004-39.849 49.428 49.428 0 0 1 22.34-33.114l71.664-45.677a52.218 52.218 0 0 1 14.563-6.398c23.101-6.007 47.497 3.036 61.101 22.648a52.685 52.685 0 0 1 9.004 39.85 50.559 50.559 0 0 1-1.713 6.692l-1.35 4.116-3.67-2.693a92.373 92.373 0 0 0-28.037-14.013l-2.664-.809.246-2.658a16.099 16.099 0 0 0-2.89-10.656 17.143 17.143 0 0 0-18.398-6.828 15.786 15.786 0 0 0-4.402 1.935l-71.67 45.674a14.898 14.898 0 0 0-6.73 9.975 15.9 15.9 0 0 0 2.709 12.012 17.156 17.156 0 0 0 18.404 6.832 15.841 15.841 0 0 0 4.402-1.935l27.345-17.427a52.147 52.147 0 0 1 14.552-6.397c23.101-6.006 47.497 3.037 61.102 22.65a52.681 52.681 0 0 1 9.003 39.848 49.453 49.453 0 0 1-22.34 33.12l-71.664 45.673a52.218 52.218 0 0 1-14.563 6.398" fill="#fff" />
   </g>
   <text x="104" y="142" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700" fill="#a5f3fc">Svelte 5 · SvelteKit 2 · pnpm</text>
-  <text x="104" y="286" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="850" fill="#fff" letter-spacing="-0.02em">${escapeXml(title)}</text>
+  <text x="104" y="286" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="700" fill="#fff" letter-spacing="-0.02em">${escapeXml(title)}</text>
   <text x="108" y="364" font-family="Inter, Arial, sans-serif" font-size="31" font-weight="500" fill="rgba(255,255,255,0.78)">Production-ready starter with TypeScript, Tailwind CSS v4, shadcn-svelte, SEO and AEO.</text>
-  <text x="108" y="506" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="700" fill="#fff">my-sveltekit-starter.vercel.app</text>
+  <text x="108" y="506" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="700" fill="#fff">${escapeXml(host)}</text>
 </svg>`;
 
   return new Response(svg, {
     headers: {
-      'Content-Type': 'image/svg+xml',
-      'Cache-Control': 'max-age=0, s-maxage=86400'
+      'Content-Type': 'image/svg+xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=0, s-maxage=86400'
     }
   });
 };

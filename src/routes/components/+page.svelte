@@ -1,9 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { get } from 'svelte/store';
+  import { toast } from 'svelte-sonner';
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
-  import { setSeo } from '$lib/seo';
   import { locale, t } from '$lib/i18n';
   import Heading from '$lib/components/ui/Heading.svelte';
   import { Button } from '$lib/components/ui/button';
@@ -13,7 +13,6 @@
   import { Input } from '$lib/components/ui/input';
   import { Textarea } from '$lib/components/ui/textarea';
   import { Label } from '$lib/components/ui/label';
-  import { toast } from '$lib/stores/toast';
   import { reveal } from '$lib/reveal';
   import CopyButton from '$lib/components/CopyButton.svelte';
   import Newsletter from '$lib/components/Newsletter.svelte';
@@ -23,34 +22,6 @@
   import FaqDemo from '$lib/components/demos/FaqDemo.svelte';
   import SsrDemoPanel from '$lib/components/demos/SsrDemoPanel.svelte';
   import BlogPostDemo from '$lib/components/demos/BlogPostDemo.svelte';
-
-  /** Build date: alimenta dateModified para que LLMs sepan la frescura del contenido. */
-  const buildDate = new Date().toISOString();
-
-  $effect(() => {
-    void $locale;
-    const tr = get(t);
-    setSeo({
-      title: tr('componentsPage.seo.title'),
-      description: tr('componentsPage.seo.description'),
-      ogTitle: tr('componentsPage.seo.title'),
-      ogDescription: tr('componentsPage.seo.description'),
-      schemaType: 'CollectionPage',
-      headline: tr('componentsPage.title'),
-      locale: $locale,
-      dateModified: buildDate,
-      keywords: [
-        'componentes Svelte',
-        'shadcn-svelte',
-        'UI kit',
-        'Tailwind CSS',
-        'demos SvelteKit',
-        'FAQ',
-        'pricing',
-        'blog mdsvex'
-      ]
-    });
-  });
 
   let {
     form,
@@ -80,7 +51,7 @@
 
   $effect(() => {
     if (form?.success) {
-      toast(get(t)('componentsPage.toastDemoSent'), 'success');
+      toast.success(get(t)('componentsPage.toastDemoSent'));
       name = '';
       email = '';
       message = '';
@@ -129,11 +100,11 @@
   });
 </script>
 
-<div class="flex w-full min-h-0 flex-1 flex-col lg:flex-row">
+<div class="flex min-h-0 w-full flex-1 flex-col lg:flex-row">
   <aside
-    class="sticky top-28 z-10 hidden h-[calc(100vh-8rem)] w-[220px] shrink-0 self-start overflow-y-auto border-r border-border bg-background/80 p-6 backdrop-blur-sm lg:block lg:top-32"
+    class="sticky top-28 z-10 hidden h-[calc(100vh-8rem)] w-[220px] shrink-0 self-start overflow-y-auto border-r border-border bg-background/80 p-6 backdrop-blur-sm lg:top-32 lg:block"
   >
-    <nav class="flex flex-col gap-1">
+    <nav aria-label={$t('layout.aria.sidebarNav')} class="flex flex-col gap-1">
       <a
         href={resolve('/components')}
         class="mb-4 rounded-md px-3 py-2 text-sm font-bold text-foreground no-underline hover:bg-muted/60"
@@ -141,7 +112,7 @@
       >
       {#each categories as cat, catIdx (catIdx)}
         <p
-          class="px-3 py-2 text-[0.6rem] font-extrabold uppercase tracking-widest text-muted-foreground opacity-60"
+          class="px-3 py-2 text-[0.6rem] font-extrabold tracking-widest text-muted-foreground uppercase opacity-60"
         >
           {cat.label}
         </p>
@@ -156,7 +127,22 @@
     </nav>
   </aside>
 
-  <main class="min-w-0 flex-1 px-4 pb-16 pt-2 sm:px-6 lg:max-w-[800px] lg:px-8">
+  <nav
+    aria-label={$t('layout.aria.sidebarNav')}
+    class="flex gap-2 overflow-x-auto border-b border-border bg-background/80 px-4 py-3 backdrop-blur-sm lg:hidden"
+  >
+    {#each categories as cat, catIdx (catIdx)}
+      {#each cat.items as item (item.id)}
+        <a
+          href="#{item.id}"
+          class="shrink-0 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground no-underline transition-colors hover:border-primary/40 hover:text-primary"
+          >{item.name}</a
+        >
+      {/each}
+    {/each}
+  </nav>
+
+  <div class="min-w-0 flex-1 px-4 pb-16 pt-4 sm:px-6 lg:max-w-[800px] lg:px-8 lg:pt-2">
     <section class="mb-8 border-b border-border pb-8">
       <span
         class="mb-4 inline-block rounded-full border border-primary/20 bg-primary/10 px-2 py-1 text-[0.6rem] font-extrabold uppercase tracking-widest text-primary"
@@ -272,9 +258,21 @@
       <div
         class="flex max-w-sm flex-col gap-4 rounded-xl border border-border bg-muted/40 p-6 dark:bg-muted/15"
       >
-        <Input type="text" placeholder="Placeholder" />
-        <Input type="email" placeholder="email@example.com" />
-        <Input type="password" placeholder="Password" />
+        <Input
+          type="text"
+          placeholder="Placeholder"
+          aria-label={$t('componentsPage.sections.input.textLabel')}
+        />
+        <Input
+          type="email"
+          placeholder="email@example.com"
+          aria-label={$t('componentsPage.sections.input.emailLabel')}
+        />
+        <Input
+          type="password"
+          placeholder="Password"
+          aria-label={$t('componentsPage.sections.input.passwordLabel')}
+        />
       </div>
     </section>
 
@@ -294,7 +292,11 @@
         >
       </div>
       <div class="max-w-sm rounded-xl border border-border bg-muted/40 p-6 dark:bg-muted/15">
-        <Textarea placeholder={$t('componentsPage.sections.textarea.placeholder')} rows={4} />
+        <Textarea
+          placeholder={$t('componentsPage.sections.textarea.placeholder')}
+          aria-label={$t('componentsPage.sections.textarea.label')}
+          rows={4}
+        />
       </div>
     </section>
 
@@ -393,7 +395,7 @@
       <div
         class="flex items-center justify-center rounded-xl border border-border bg-muted/40 p-6 dark:bg-muted/15"
       >
-        <CopyButton text="npm create svelte@latest" />
+        <CopyButton text="pnpm dlx sv create my-app" />
       </div>
     </section>
 
@@ -433,7 +435,7 @@
         </div>
         <code
           class="font-mono text-xs font-semibold whitespace-nowrap rounded-md border border-primary/20 bg-primary/5 px-2 py-1 text-primary"
-          >$lib/stores/toast</code
+          >svelte-sonner</code
         >
       </div>
       <div
@@ -442,22 +444,22 @@
         <Button
           variant="default"
           size="sm"
-          onclick={() => toast($t('componentsPage.sections.toast.done'), 'success')}>Success</Button
+          onclick={() => toast.success($t('componentsPage.sections.toast.done'))}>Success</Button
         >
         <Button
           variant="secondary"
           size="sm"
-          onclick={() => toast($t('componentsPage.sections.toast.err'), 'error')}>Error</Button
+          onclick={() => toast.error($t('componentsPage.sections.toast.err'))}>Error</Button
         >
         <Button
           variant="outline"
           size="sm"
-          onclick={() => toast($t('componentsPage.sections.toast.warn'), 'warning')}>Warning</Button
+          onclick={() => toast.warning($t('componentsPage.sections.toast.warn'))}>Warning</Button
         >
         <Button
           variant="ghost"
           size="sm"
-          onclick={() => toast($t('componentsPage.sections.toast.info'), 'info')}>Info</Button
+          onclick={() => toast.info($t('componentsPage.sections.toast.info'))}>Info</Button
         >
       </div>
     </section>
@@ -520,7 +522,9 @@
       >
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="rounded-xl border border-border/60 bg-card p-4 shadow-2xs">
-            <div class="text-xs font-medium text-muted-foreground">Sesión & Multitenancy</div>
+            <div class="text-xs font-medium text-muted-foreground">
+              {$t('componentsPage.sections.dashboardDemo.card1Title')}
+            </div>
             <div class="mt-1 flex items-baseline gap-2">
               <span class="text-base font-bold text-foreground">ACME Studio</span>
               <span
@@ -528,27 +532,37 @@
                 >B2B Org</span
               >
             </div>
-            <p class="mt-1 text-xs text-muted-foreground">Better Auth + 2FA TOTP & Impersonation</p>
-          </div>
-
-          <div class="rounded-xl border border-border/60 bg-card p-4 shadow-2xs">
-            <div class="text-xs font-medium text-muted-foreground">Ledger Contable de Créditos</div>
-            <div class="mt-1 flex items-baseline gap-2">
-              <span class="text-base font-bold text-emerald-600 dark:text-emerald-400">500</span>
-              <span class="text-xs font-medium text-muted-foreground">créditos</span>
-            </div>
             <p class="mt-1 text-xs text-muted-foreground">
-              Transacciones atómicas (Polar & Stripe)
+              {$t('componentsPage.sections.dashboardDemo.card1Desc')}
             </p>
           </div>
 
           <div class="rounded-xl border border-border/60 bg-card p-4 shadow-2xs">
-            <div class="text-xs font-medium text-muted-foreground">Seguridad & Auditoría</div>
+            <div class="text-xs font-medium text-muted-foreground">
+              {$t('componentsPage.sections.dashboardDemo.card2Title')}
+            </div>
             <div class="mt-1 flex items-baseline gap-2">
-              <span class="text-base font-bold text-blue-600 dark:text-blue-400">Protegido</span>
+              <span class="text-base font-bold text-emerald-600 dark:text-emerald-400">500</span>
+              <span class="text-xs font-medium text-muted-foreground"
+                >{$t('componentsPage.sections.dashboardDemo.card2Unit')}</span
+              >
             </div>
             <p class="mt-1 text-xs text-muted-foreground">
-              Rate limit, CSRF, Audit Log en Prisma 7
+              {$t('componentsPage.sections.dashboardDemo.card2Desc')}
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-border/60 bg-card p-4 shadow-2xs">
+            <div class="text-xs font-medium text-muted-foreground">
+              {$t('componentsPage.sections.dashboardDemo.card3Title')}
+            </div>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span class="text-base font-bold text-blue-600 dark:text-blue-400"
+                >{$t('componentsPage.sections.dashboardDemo.card3Value')}</span
+              >
+            </div>
+            <p class="mt-1 text-xs text-muted-foreground">
+              {$t('componentsPage.sections.dashboardDemo.card3Desc')}
             </p>
           </div>
         </div>
@@ -558,19 +572,15 @@
         >
           <div class="text-sm">
             <strong class="font-semibold text-foreground"
-              >¿Listo para probar la experiencia completa?</strong
+              >{$t('componentsPage.sections.dashboardDemo.ctaTitle')}</strong
             >
             <p class="text-xs text-muted-foreground">
-              Interactúa con el consumo de créditos, recargas de saldo y controles de sesión en
-              vivo.
+              {$t('componentsPage.sections.dashboardDemo.ctaSubtitle')}
             </p>
           </div>
-          <a
-            href={resolve('/dashboard')}
-            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] active:scale-95"
-          >
-            <span>{$t('componentsPage.sections.dashboardDemo.cta')}</span>
-          </a>
+          <Button href={resolve('/dashboard')} class="shrink-0">
+            {$t('componentsPage.sections.dashboardDemo.cta')}
+          </Button>
         </div>
       </div>
     </section>
@@ -765,6 +775,7 @@
         >
           {#if form?.errorKey}
             <div
+              role="alert"
               class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400"
             >
               {$t(`componentsPage.formErrors.${form.errorKey}`)}
@@ -810,5 +821,5 @@
         </form>
       </div>
     </section>
-  </main>
+  </div>
 </div>

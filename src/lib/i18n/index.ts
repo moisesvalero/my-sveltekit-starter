@@ -3,12 +3,28 @@
  * `$t` y `$locale` sigan funcionando en toda la plantilla (Svelte 5).
  */
 import { derived, writable } from 'svelte/store';
-import { applyLocale, getLocale, t as translate } from './app-i18n.svelte.ts';
+import {
+  applyLocale,
+  getLocale,
+  t as translate,
+  type ApplyLocaleOptions
+} from './app-i18n.svelte.ts';
 
 const tick = writable(0);
 
-export function setLocale(lang: string): void {
-  applyLocale(lang);
+/** Cambia el locale y espera la persistencia en `/api/locale` cuando `persist: true`. */
+export async function setLocale(
+  lang: string,
+  options: ApplyLocaleOptions = { persist: true }
+): Promise<void> {
+  const promise = applyLocale(lang, options);
+  tick.update((n) => n + 1);
+  await promise;
+}
+
+/** Sincroniza el locale cliente con SSR sin marcar `lang_manual` ni disparar POST `/api/locale`. */
+export function syncLocale(lang: string): void {
+  void applyLocale(lang, { persist: false });
   tick.update((n) => n + 1);
 }
 

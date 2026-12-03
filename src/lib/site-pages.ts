@@ -1,21 +1,3 @@
-/**
- * Registro central de páginas del sitio.
- *
- * Único source of truth que alimenta automáticamente:
- *  - `/sitemap.xml`            (URLs + hreflang)
- *  - `/llms.txt`               (índice para LLMs en formato estándar llmstxt.org)
- *  - `/llms-full.txt`          (versión extendida con contenido)
- *  - Markdown twins AEO        (`/index.md`, content negotiation)
- *  - JSON-LD BreadcrumbList    (`JsonLd.svelte`)
- *
- * Para añadir una nueva página visible para SEO/GEO basta con:
- *   1. Crear la ruta en `src/routes/...`
- *   2. Añadir una entrada a `sitePages` aquí
- *
- * Las traducciones de título/descripción se leen de i18n (claves `titleKey` / `descKey`)
- * y se resuelven en runtime, así que ES y EN viajan juntos sin duplicar registro.
- */
-
 import en from './i18n/en.json';
 import es from './i18n/es.json';
 
@@ -34,17 +16,12 @@ export interface SitePage {
   priority: number;
   /** Agrupación lógica en llms.txt. */
   group: SitePageGroup;
-  /** Si es `false`, queda fuera de sitemap/llms (útil para redirects o utilidades). */
+  /** Si es `false`, queda fuera de sitemap/llms (útil para rutas privadas o redirects). */
   index?: boolean;
   /** Si es `false`, no se genera twin Markdown AEO. Default: true en `publicPages()`. */
   aeoTwin?: boolean;
 }
 
-/**
- * Cualquier ruta listada con `index: false` se respeta como existente pero no se publica
- * para crawlers. Las rutas /about, /pricing, /faq, etc. son redirects 307 a anchors
- * de /components y por eso se omiten del sitemap, pero la home y /components sí entran.
- */
 export const sitePages: SitePage[] = [
   {
     path: '/',
@@ -61,6 +38,25 @@ export const sitePages: SitePage[] = [
     changefreq: 'monthly',
     priority: 0.9,
     group: 'primary'
+  },
+  {
+    path: '/politica-cookies',
+    titleKey: 'cookiePolicy.seo.title',
+    descKey: 'cookiePolicy.seo.description',
+    changefreq: 'yearly',
+    priority: 0.3,
+    group: 'docs',
+    aeoTwin: false
+  },
+  {
+    path: '/dashboard',
+    titleKey: 'dashboard.seo.title',
+    descKey: 'dashboard.seo.description',
+    changefreq: 'monthly',
+    priority: 0.4,
+    group: 'demo',
+    index: false,
+    aeoTwin: false
   }
 ];
 

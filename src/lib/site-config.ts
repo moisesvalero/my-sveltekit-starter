@@ -15,7 +15,8 @@ export const siteConfig = {
   },
   nav: [
     { label: 'Inicio', href: '/' },
-    { label: 'Componentes', href: '/components' }
+    { label: 'Componentes', href: '/components' },
+    { label: 'Dashboard', href: '/dashboard' }
   ],
   footer: {
     copyright: '{{year}} My SvelteKit Starter',

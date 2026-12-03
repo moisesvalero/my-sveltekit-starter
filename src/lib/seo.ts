@@ -1,21 +1,16 @@
 import { env } from '$env/dynamic/public';
 import { writable } from 'svelte/store';
+import { normalizeBaseUrl } from '$lib/base-url';
 import { siteConfig } from '$lib/site-config';
 
-const baseUrl = new URL(env.PUBLIC_SITE_URL || siteConfig.url).toString().replace(/\/$/, '');
+const baseUrl = normalizeBaseUrl(env.PUBLIC_SITE_URL);
 
 /**
  * Estado SEO/GEO centralizado para toda la app.
  *
- * Lo consume el `+layout.svelte` para inyectar:
- *  - <title>, <meta name="description">
- *  - Open Graph (og:*) y Twitter Cards completos
- *  - <link rel="canonical">
- *  - JSON-LD (delegado a `JsonLd.svelte` con los campos `headline`, `datePublished`,
- *    `dateModified`, `faq`, `howto`, `articleSection`, etc.)
- *
- * Cada ruta debe llamar a `setSeo({...})` en un `$effect` dentro de su +page.svelte,
- * idealmente leyendo de i18n para que ES/EN se sincronicen al cambiar locale.
+ * Para compatibilidad completa en SSR (bots, OpenGraph y JSON-LD), cada ruta debe
+ * retornar `seo` desde su `+page.ts` / `+page.server.ts` y `+layout.svelte` lo consume
+ * vía `page.data.seo`. `setSeo(...)` queda como override reactivo opcional en cliente.
  */
 export interface FaqItem {
   question: string;
@@ -92,21 +87,26 @@ export const defaultSeo: SeoState = {
   softwareCategory: ''
 };
 
-export const seo = writable<SeoState>(defaultSeo);
-
-/** Mezcla parcial sobre los valores por defecto; pensado para llamarse desde +page.svelte. */
-export const setSeo = (data: Partial<SeoState> = {}) => {
-  seo.set({
+export function mergeSeo(data?: Partial<SeoState> | null): SeoState {
+  if (!data) return defaultSeo;
+  return {
     ...defaultSeo,
     ...data
-  });
+  };
+}
+
+export const seo = writable<SeoState>(defaultSeo);
+
+/** Mezcla parcial sobre los valores por defecto; pensado para overrides reactivos en cliente. */
+export const setSeo = (data: Partial<SeoState> = {}) => {
+  seo.set(mergeSeo(data));
 };
 
-/** URL absoluta del endpoint OG dinámico (SVG hoy, fácil de migrar a PNG). */
+/** URL absoluta del endpoint OG dinámico (SVG). */
 export function generateOgImageUrl(title: string): string {
   const text = encodeURIComponent(title.slice(0, 80));
   return `${baseUrl}/api/og?title=${text}`;
 }
 
-/** Base URL pública sin slash final, expuesta para que sitemap/llms.txt no la recalculen. */
+/** Base URL pública sin slash final, expuesta para que sitemap/llms.txt/JsonLd no la recalculen. */
 export const PUBLIC_BASE_URL = baseUrl;

@@ -47,7 +47,7 @@ export function applySecurityHeaders(
       'camera=()',
       'microphone=()',
       'geolocation=()',
-      'payment=()',
+      'payment=(self)',
       'usb=()',
       'bluetooth=()',
       'magnetometer=()',
@@ -59,7 +59,8 @@ export function applySecurityHeaders(
   );
   headers.set('Cross-Origin-Opener-Policy', 'same-origin');
   headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
-  headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+  const isPublicShareAsset = pathname === '/api/og' || pathname === '/og-image.png';
+  headers.set('Cross-Origin-Resource-Policy', isPublicShareAsset ? 'cross-origin' : 'same-origin');
   headers.set('X-DNS-Prefetch-Control', 'on');
   headers.delete('X-Powered-By');
 

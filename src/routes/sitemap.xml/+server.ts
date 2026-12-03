@@ -1,49 +1,27 @@
 import { env } from '$env/dynamic/public';
 import { normalizeBaseUrl } from '$lib/base-url';
-import { markdownTwinPath, pagesWithTwins, publicPages, supportedLocales } from '$lib/site-pages';
+import { publicPages } from '$lib/site-pages';
 
 /**
  * /sitemap.xml — generado desde el registro `publicPages()`.
- * Incluye URLs HTML y twins Markdown AEO (`.md`).
+ * Solo incluye URLs HTML indexables (los twins `.md` llevan `X-Robots-Tag: noindex`
+ * y se descubren vía cabecera HTTP `Link`, `<link rel="alternate">` y `/llms.txt`).
  */
 export const GET = () => {
   const baseUrl = normalizeBaseUrl(env.PUBLIC_SITE_URL);
-  const now = new Date().toISOString();
   const pages = publicPages();
-  const twins = pagesWithTwins();
-
-  const renderAlternates = (path: string) =>
-    [
-      ...supportedLocales.map(
-        (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${baseUrl}${path}" />`
-      ),
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${baseUrl}${path}" />`
-    ].join('\n');
 
   const renderUrl = (path: string, priority: number, changefreq: string) => `  <url>
     <loc>${baseUrl}${path}</loc>
-    <lastmod>${now}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority.toFixed(1)}</priority>
-${renderAlternates(path)}
   </url>`;
 
   const htmlUrls = pages.map((p) => renderUrl(p.path, p.priority, p.changefreq)).join('\n');
 
-  const mdUrls = twins
-    .map((p) => {
-      const mdPath = markdownTwinPath(p.path);
-      return renderUrl(mdPath, Math.max(0.1, p.priority - 0.1), p.changefreq);
-    })
-    .join('\n');
-
   const body = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset
-  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-  xmlns:xhtml="http://www.w3.org/1999/xhtml"
->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${htmlUrls}
-${mdUrls}
 </urlset>`;
 
   return new Response(body, {

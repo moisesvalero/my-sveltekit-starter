@@ -64,7 +64,7 @@
   --card-foreground: #e5e1e4;
   --popover: #201f22;
   --popover-foreground: #e5e1e4;
-  --primary: #6366f1;
+  --primary: #5b5ef0;
   --primary-foreground: #ffffff;
   --secondary: #b8c4ff;
   --secondary-foreground: #1a2b6a;
@@ -226,7 +226,6 @@
     opacity var(--assembly-duration) var(--assembly-ease),
     transform var(--assembly-duration) var(--assembly-ease);
   transition-delay: var(--assembly-delay, 0ms);
-  will-change: opacity, transform;
 }
 
 .assembly-item.is-visible {
@@ -243,6 +242,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .assembly-item {
     opacity: 1;
     transform: none;

@@ -1,28 +1,11 @@
 <script lang="ts">
-  import { get } from 'svelte/store';
   import { resolve } from '$app/paths';
-  import { locale, t } from '$lib/i18n';
-  import { setSeo } from '$lib/seo';
-  import Container from '$lib/components/ui/Container.svelte';
-  import Section from '$lib/components/ui/Section.svelte';
-  import Heading from '$lib/components/ui/Heading.svelte';
-  import Text from '$lib/components/ui/Text.svelte';
   import { Button } from '$lib/components/ui/button';
-
-  $effect(() => {
-    void $locale;
-    const tr = get(t);
-    setSeo({
-      title: tr('cookiePolicy.seo.title'),
-      description: tr('cookiePolicy.seo.description'),
-      ogTitle: tr('cookiePolicy.seo.title'),
-      ogDescription: tr('cookiePolicy.seo.description'),
-      schemaType: 'WebPage',
-      headline: tr('cookiePolicy.title'),
-      locale: $locale,
-      dateModified: new Date().toISOString()
-    });
-  });
+  import Container from '$lib/components/ui/Container.svelte';
+  import Heading from '$lib/components/ui/Heading.svelte';
+  import Section from '$lib/components/ui/Section.svelte';
+  import Text from '$lib/components/ui/Text.svelte';
+  import { t } from '$lib/i18n';
 </script>
 
 <Section variant="soft">

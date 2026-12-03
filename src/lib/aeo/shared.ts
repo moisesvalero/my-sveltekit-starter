@@ -30,7 +30,7 @@ export function buildHomeSections(t: (key: string, fallback?: string) => string)
     ['home.features.types.title', 'home.features.types.desc'],
     ['home.features.dx.title', 'home.features.dx.desc'],
     ['home.features.deploy.title', 'home.features.deploy.desc'],
-    ['home.features.cms.title', 'home.features.cms.desc'],
+    ['home.features.ai.title', 'home.features.ai.desc'],
     ['home.features.product.title', 'home.features.product.desc']
   ].map(([titleKey, descKey]) => ({ title: t(titleKey), desc: t(descKey) }));
 

@@ -18,8 +18,8 @@ function normalizeOptions(value: RevealOptions | undefined) {
     delay: value?.delay,
     distance: value?.distance ?? 40,
     stage: value?.stage ?? 'content',
-    threshold: value?.threshold ?? 0.24,
-    rootMargin: value?.rootMargin ?? '0px 0px -8% 0px'
+    threshold: value?.threshold ?? 0.05,
+    rootMargin: value?.rootMargin ?? '0px 0px -4% 0px'
   };
 }
 
@@ -32,12 +32,22 @@ function applyAssemblyVars(node: HTMLElement, options: ReturnType<typeof normali
 }
 
 /**
- * Svelte action para reveal global con efecto de ensamblaje magnético.
- * Añade clases + variables CSS, y dispara la visibilidad al entrar en viewport.
+ * Svelte action para reveal progresivo accesible y seguro en viewports pequeños.
+ * Si el usuario prefiere movimiento reducido o no hay IntersectionObserver, muestra al instante.
  */
 export function reveal(node: HTMLElement, options?: RevealOptions) {
   let config = normalizeOptions(options);
   applyAssemblyVars(node, config);
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+    node.classList.add('is-visible');
+    return {};
+  }
+
   let rafA = 0;
   let rafB = 0;
 
@@ -51,7 +61,7 @@ export function reveal(node: HTMLElement, options?: RevealOptions) {
 
   const observer = new IntersectionObserver(
     ([entry]) => {
-      if (!entry.isIntersecting) return;
+      if (!entry?.isIntersecting) return;
       revealWithFrameGap();
       observer.unobserve(node);
     },

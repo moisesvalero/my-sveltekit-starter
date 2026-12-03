@@ -16,45 +16,65 @@ Allow: /api/og
 User-agent: GPTBot
 Allow: /
 Disallow: /api/
+Allow: /api/og
 
 # OpenAI - SearchBot (SearchGPT)
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
+Allow: /api/og
 
 # Anthropic - Claude
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Allow: /api/og
+
 User-agent: Claude-Web
 Allow: /
 Disallow: /api/
+Allow: /api/og
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /api/
+Allow: /api/og
 
 # Google AI - Gemini
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/
+Allow: /api/og
+
+# Apple AI
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Allow: /api/og
 
 # Perplexity AI
 User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
+Allow: /api/og
 
 # Common Crawl (datos de entrenamiento)
 User-agent: CCBot
 Allow: /
 Disallow: /api/
+Allow: /api/og
 
 # Meta AI
 User-agent: FacebookBot
 Allow: /
 Disallow: /api/
+Allow: /api/og
 
 # Cohere
 User-agent: cohere-ai
 Allow: /
 Disallow: /api/
+Allow: /api/og
 
 # ====== Sitemap & GEO ======
 Sitemap: ${baseUrl}/sitemap.xml

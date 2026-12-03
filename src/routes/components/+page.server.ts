@@ -1,7 +1,15 @@
 import { fail } from '@sveltejs/kit';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
-/** Demo de formulario en /components — misma validación que antes en /contacto */
+export const load: PageServerLoad = async () => {
+  return {
+    serverTime: new Date().toISOString(),
+    serverFactKey: 'compiler' as const,
+    magicNumber: 42
+  };
+};
+
+/** Demo de formulario en /components — validación en servidor sin loguear PII. */
 export const actions = {
   contact: async ({ request }) => {
     const data = await request.formData();

@@ -1,6 +1,7 @@
 /**
- * AI crawler User-Agent patterns (Dualmark registry + common audit tools).
- * Case-insensitive substring match per https://dualmark.dev/docs/spec/ai-bot-detection
+ * AI crawler User-Agent patterns (Dualmark registry + common AI crawlers).
+ * Traditional search engines (Googlebot, bingbot, Applebot) are explicitly excluded
+ * so HTML pages are never served as `text/markdown` with `X-Robots-Tag: noindex`.
  */
 const AI_BOT_UA_PATTERNS = [
   'GPTBot',
@@ -11,7 +12,6 @@ const AI_BOT_UA_PATTERNS = [
   'anthropic-ai',
   'Google-Extended',
   'Applebot-Extended',
-  'Applebot',
   'PerplexityBot',
   'CCBot',
   'Bytespider',
@@ -26,7 +26,7 @@ const AI_BOT_UA_PATTERNS = [
   'Omgilibot'
 ] as const;
 
-/** True when User-Agent looks like a known AI / GEO crawler. */
+/** True when User-Agent looks like a known AI / GEO crawler (never Googlebot/bingbot/Applebot). */
 export function isAiBot(userAgent: string | null): boolean {
   if (!userAgent) return false;
   const ua = userAgent.toLowerCase();

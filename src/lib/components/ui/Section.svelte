@@ -22,7 +22,7 @@
   const variantClasses = {
     default: 'bg-background',
     muted: 'bg-muted/30',
-    soft: 'bg-gradient-to-b from-blue-50/30 to-transparent',
+    soft: 'bg-gradient-to-b from-blue-50/30 to-transparent dark:from-primary/10 dark:to-transparent',
     surface: 'bg-secondary/20'
   };
 </script>

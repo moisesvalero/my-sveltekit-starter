@@ -1,7 +1,7 @@
 import { env } from '$env/dynamic/public';
 import { normalizeBaseUrl } from '$lib/base-url';
 import { siteConfig } from '$lib/site-config';
-import { publicPages, type SupportedLocale } from '$lib/site-pages';
+import { markdownTwinPath, publicPages, type SupportedLocale } from '$lib/site-pages';
 import { buildFaqMarkdown, buildHomeSections, createTranslator } from '../shared';
 
 export function getPublicBaseUrl(): string {
@@ -40,7 +40,8 @@ ${home.description}
 - UI tipo shadcn-svelte (código en el repo, no en un paquete opaco)
 - mode-watcher (dark mode)
 - mdsvex (blog en Markdown)
-- Sanity CMS (opcional)
+- Better Auth + Prisma 7 + PostgreSQL (auth, organizaciones B2B y ledger de créditos)
+- Polar.sh y Stripe (webhooks firmados e idempotentes)
 
 ---
 
@@ -67,10 +68,11 @@ ${faq}
 ## Páginas indexables
 
 ${pages
-  .map(
-    (p) =>
-      `- [${t(p.titleKey, p.path)}](${baseUrl}${p.path}) — ${t(p.descKey, '')} · [Markdown](${baseUrl}${p.path === '/' ? '/index.md' : `${p.path}.md`})`
-  )
+  .map((p) => {
+    const mdSuffix =
+      p.aeoTwin !== false ? ` · [Markdown](${baseUrl}${markdownTwinPath(p.path)})` : '';
+    return `- [${t(p.titleKey, p.path)}](${baseUrl}${p.path}) — ${t(p.descKey, '')}${mdSuffix}`;
+  })
   .join('\n')}
 
 ---

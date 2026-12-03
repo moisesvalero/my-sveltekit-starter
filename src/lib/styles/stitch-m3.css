@@ -95,7 +95,7 @@
   --stitch-on-tertiary-fixed: #301400;
   --stitch-on-tertiary: #4f2500;
   --stitch-secondary: #b8c4ff;
-  --stitch-primary: #6366f1;
+  --stitch-primary: #5b5ef0;
   --stitch-on-secondary-fixed: #001354;
   --stitch-surface-container-high: #2a2a2c;
   --stitch-surface: #18181b;
@@ -162,9 +162,6 @@
 
   --color-secondary-container: var(--stitch-secondary-container);
   --color-error: var(--stitch-error);
-  --color-on-error: var(--stitch-on-error);
-  --color-error-container: var(--stitch-error-container);
-  --color-on-error-container: var(--stitch-on-error-container);
   --color-outline-variant: var(--stitch-outline-variant);
 }
 
@@ -265,14 +262,4 @@
   .glow-hover:hover {
     box-shadow: 0 0 20px -5px rgba(99, 102, 241, 0.4);
   }
-}
-
-.material-symbols-outlined {
-  font-variation-settings:
-    'FILL' 0,
-    'wght' 400,
-    'GRAD' 0,
-    'opsz' 24;
-  vertical-align: middle;
-  font-size: 24px;
 }
